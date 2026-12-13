@@ -1,0 +1,11 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.6.100:8848
+      config:
+        server-addr: 192.168.6.100:8848
+        file-extension: yaml
+  config:
+    import:
+      - optional:nacos:mall-auth-dev.yaml?refreshEnabled=true

@@ -1,0 +1,17 @@
+spring:
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.6.100:8848
+      config:
+        server-addr: 192.168.6.100:8848
+        file-extension: yaml
+        namespace: mall
+    sentinel:
+      transport:
+        dashboard: 192.168.6.100:8858
+        port: 8719
+        clientIp: 192.168.6.1
+  config:
+    import:
+      - optional:nacos:mall-portal-dev.yaml?refreshEnabled=true

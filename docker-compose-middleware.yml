@@ -1,0 +1,64 @@
+version: '3.8'
+
+# 电商微服务核心中间件一键编排（MySQL 8 + Redis 7 + RabbitMQ + Nacos + Sentinel + Nginx）
+services:
+  mysql8:
+    image: mysql:8.0.30
+    container_name: mall-mysql8
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: mall
+      TZ: Asia/Shanghai
+    volumes:
+      - ./document/sql/mall.sql:/docker-entrypoint-initdb.d/mall.sql:ro
+
+  redis7:
+    image: redis:7.0.10
+    container_name: mall-redis7
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: mall-rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: mall
+      RABBITMQ_DEFAULT_PASS: mall
+      RABBITMQ_DEFAULT_VHOST: /mall
+
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: mall-nacos
+    restart: always
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      MODE: standalone
+
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.6
+    container_name: mall-sentinel
+    restart: always
+    ports:
+      - "8858:8858"
+    environment:
+      JAVA_OPTS: "-Dserver.port=8858 -Dcsp.sentinel.dashboard.server=localhost:8858 -Dproject.name=sentinel-dashboard"
+
+  nginx:
+    image: nginx:1.25
+    container_name: mall-nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./document/docker/nginx.conf:/etc/nginx/nginx.conf:ro
